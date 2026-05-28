@@ -13,6 +13,8 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { MoneyContext } from "../../contexts/GlobalState";
 import TransactionItem from "../../components/TransactionItem";
 import EditTransactionModal from "../../components/EditTransactionModal";
+import MonthFilter from "../../components/MonthFilter";
+import { useMonthFilter } from "../../hooks/useMonthFilter";
 import { globalStyles } from "../../styles/globalStyles";
 import { colors } from "../../constants/colors";
 
@@ -32,6 +34,9 @@ import { colors } from "../../constants/colors";
 export default function Transactions() {
   const { user, logout, transactions, loading, error, refresh, removeTransaction } =
     useContext(MoneyContext);
+
+  // ── Filtro de mês/ano ───────────────────────────────────────────────────────
+  const { month, year, filtered, prev, next, setFilter } = useMonthFilter(transactions);
 
   // ── Modal de edição ─────────────────────────────────────────────────────────
   const [editingTransaction, setEditingTransaction] = useState(null);
@@ -121,7 +126,7 @@ export default function Transactions() {
   return (
     <View style={globalStyles.screenContainer}>
       <FlatList
-        data={transactions}
+        data={filtered}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity
@@ -132,18 +137,21 @@ export default function Transactions() {
           </TouchableOpacity>
         )}
         ListHeaderComponent={
-          <View style={styles.welcomeRow}>
-            <Text style={styles.welcomeText}>
-              Olá, {user?.name?.split(" ")[0] ?? "usuário"}! 👋
-            </Text>
-            <TouchableOpacity onPress={handleLogout} hitSlop={8}>
-              <MaterialIcons name="logout" size={22} color={colors.secondaryText} />
-            </TouchableOpacity>
-          </View>
+          <>
+            <View style={styles.welcomeRow}>
+              <Text style={styles.welcomeText}>
+                Olá, {user?.name?.split(" ")[0] ?? "usuário"}! 👋
+              </Text>
+              <TouchableOpacity onPress={handleLogout} hitSlop={8}>
+                <MaterialIcons name="logout" size={22} color={colors.secondaryText} />
+              </TouchableOpacity>
+            </View>
+            <MonthFilter month={month} year={year} onPrev={prev} onNext={next} onConfirm={setFilter} />
+          </>
         }
         ListEmptyComponent={
           <Text style={globalStyles.secondaryText}>
-            Ainda não há nenhum item! Adicione na aba do meio.
+            Nenhuma transação em {["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][month]}.
           </Text>
         }
         refreshControl={
