@@ -1,0 +1,158 @@
+# Gestão Financeira
+
+Aplicativo mobile de gestão financeira pessoal com autenticação JWT, construído com **Expo (React Native)** no frontend e **Node.js + Express + Prisma + MySQL** no backend.
+
+---
+
+## Pré-requisitos
+
+Antes de começar, instale:
+
+- [Node.js 18+](https://nodejs.org)
+- [MySQL 8.0+](https://dev.mysql.com/downloads/)
+- [Expo Go](https://expo.dev/go) no celular (Android ou iOS)
+
+---
+
+## Como rodar o projeto
+
+### 1. Criar o banco de dados
+
+Abra o MySQL e execute:
+
+```sql
+CREATE DATABASE gestao_financeira;
+```
+
+---
+
+### 2. Backend
+
+```bash
+cd gestao-financeira-api
+```
+
+**Instalar dependências:**
+
+```bash
+npm install
+```
+
+**Criar o `.env`:**
+
+```bash
+# Windows
+copy .env.example .env
+
+# Mac / Linux
+cp .env.example .env
+```
+
+Abra o `.env` e preencha com os dados MySQL:
+
+```env
+DATABASE_URL="mysql://root:senha10adaps@localhost:3306/gestao_financeira"
+PORT=3000
+JWT_SECRET="escolha_uma_frase_secreta_longa"
+JWT_EXPIRES_IN="7d"
+```
+
+**Criar as tabelas:**
+
+```bash
+npx prisma migrate deploy
+```
+
+**Popular as categorias padrão:**
+
+```bash
+node prisma/seed.js
+```
+
+**Iniciar o servidor:**
+
+```bash
+npm run dev
+```
+
+Você verá `API rodando em http://localhost:3000`. Deixe este terminal aberto.
+
+---
+
+### 3. Frontend
+
+Abra um **novo terminal**:
+
+```bash
+cd gestao-financeira
+npm install
+```
+
+**Se for usar dispositivo físico (celular real)**, crie um arquivo `.env` dentro de `gestao-financeira/`:
+
+```env
+EXPO_PUBLIC_API_URL=http://192.168.X.X:3000
+```
+
+> Substitua `192.168.X.X` pelo IP da sua máquina na rede Wi-Fi (`ipconfig` no Windows, `ifconfig` no Mac/Linux).  
+> No emulador Android não é necessário — ele já usa `http://10.0.2.2:3000` por padrão.
+
+**Iniciar o app:**
+
+```bash
+npx expo start
+```
+
+Escaneie o QR code com o **Expo Go** no celular, ou pressione `a` para abrir no emulador Android.
+
+---
+
+## Testando com o Postman
+
+Dentro da pasta `gestao-financeira-api/` há dois arquivos prontos:
+
+- `gestao-financeira.postman_collection.json`
+- `gestao-financeira.postman_environment.json`
+
+### Importar os arquivos
+
+1. Abra o Postman e clique em **Import** (canto superior esquerdo)
+2. Arraste os dois arquivos acima ou clique em **files** e selecione-os
+3. No canto superior direito, abra o seletor de ambiente e escolha **"Gestão Financeira — Local"**
+
+> O backend precisa estar rodando (`npm run dev`) antes de executar qualquer requisição.
+
+### Ordem de execução
+
+Execute as requisições na seguinte ordem:
+
+**Autenticação**
+
+1. `POST /auth/register` — cria uma conta nova (preencha `name`, `email` e `password` no body)
+2. `POST /auth/login` — faz login; o token JWT é **salvo automaticamente** na variável de ambiente `token`
+
+> A partir daqui todas as rotas já enviam o token no cabeçalho `Authorization` automaticamente.
+
+**Categorias**
+
+3. `GET /categories` — lista todas as categorias disponíveis (as padrão já foram criadas pelo seed)
+4. `POST /categories` — cria uma categoria personalizada (preencha `name`, `displayName` e `type`: `"income"` ou `"expense"`)
+5. `PUT /categories/:id` — edita uma categoria existente (substitua `:id` pelo id retornado no passo 3 ou 4)
+6. `DELETE /categories/:id` — remove uma categoria personalizada (categorias padrão são bloqueadas)
+
+**Transações**
+
+7. `POST /transactions` — cria uma transação (preencha `description`, `value`, `date` e `categoryId`)
+8. `GET /transactions` — lista todas as transações do usuário logado
+9. `PUT /transactions/:id` — edita uma transação existente (substitua `:id` pelo id retornado no passo 8)
+10. `DELETE /transactions/:id` — remove uma transação
+
+### Dicas
+
+- Os bodies de exemplo já estão preenchidos na coleção — você pode usá-los diretamente ou editar conforme quiser.
+- Para testar isolamento de dados, registre um segundo usuário com `POST /auth/register` e faça login com ele; as transações serão independentes.
+- Se o token expirar (padrão: 7 dias), basta executar `POST /auth/login` novamente.
+
+---
+
+
