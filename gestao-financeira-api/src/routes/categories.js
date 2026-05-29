@@ -49,7 +49,12 @@ router.delete("/:id", async (req, res, next) => {
     if (existing.isDefault) {
       return res.status(400).json({ error: "Categorias padrão não podem ser excluídas" });
     }
+
+    // Remove todas as transações vinculadas antes de excluir a categoria
+    // (inclui transações antigas com userId=null que não aparecem no app)
+    await prisma.transaction.deleteMany({ where: { categoryId: req.params.id } });
     await prisma.category.delete({ where: { id: req.params.id } });
+
     res.status(204).send();
   } catch (e) { next(e); }
 });

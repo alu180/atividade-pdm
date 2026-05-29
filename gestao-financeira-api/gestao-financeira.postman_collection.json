@@ -1,0 +1,393 @@
+{
+  "info": {
+    "name": "Gestão Financeira API",
+    "_postman_id": "gestao-financeira-api-collection",
+    "description": "Collection completa da API de Gestão Financeira.\n\n**Como usar:**\n1. Importe também o arquivo `gestao-financeira.postman_environment.json`.\n2. Execute `POST /auth/register` para criar uma conta.\n3. Execute `POST /auth/login` — o token JWT é salvo automaticamente na variável `{{token}}`.\n4. Todos os demais endpoints já usam `{{token}}` no header Authorization.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Rotas públicas de autenticação. Não requerem token JWT.",
+      "item": [
+        {
+          "name": "Registrar usuário",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aluisio\",\n  \"email\": \"alu1800@gmail.com\",\n  \"password\": \"123456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Cria uma nova conta de usuário.\n\n**Body:**\n- `name` (string, mín. 2 chars)\n- `email` (string, e-mail válido)\n- `password` (string, mín. 6 chars)\n\n**Resposta 201:** usuário criado (sem a senha)\n**Resposta 409:** e-mail já cadastrado"
+          },
+          "response": [
+            {
+              "name": "201 — Usuário criado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Aluisio\",\n  \"email\": \"alu1800@gmail.com\",\n  \"password\": \"123456\"\n}"
+                },
+                "url": { "raw": "{{baseUrl}}/auth/register" }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"clx123abc\",\n  \"name\": \"Aluisio\",\n  \"email\": \"alu1800@gmail.com\",\n  \"createdAt\": \"2026-05-28T00:00:00.000Z\"\n}"
+            },
+            {
+              "name": "409 — E-mail já cadastrado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": { "raw": "{{baseUrl}}/auth/register" }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"E-mail já cadastrado\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Salva o token JWT automaticamente na variável de ambiente",
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "    pm.environment.set('token', json.token);",
+                  "    console.log('Token JWT salvo com sucesso.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alu1800@gmail.com\",\n  \"password\": \"123456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Autentica o usuário e retorna um token JWT.\n\nO script de teste desta requisição **salva o token automaticamente** na variável `{{token}}` — não é preciso copiar e colar.\n\n**Body:**\n- `email` (string)\n- `password` (string)\n\n**Resposta 200:** `{ token, user }`\n**Resposta 401:** e-mail ou senha incorretos"
+          },
+          "response": [
+            {
+              "name": "200 — Login bem-sucedido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"email\": \"alu1800@gmail.com\",\n  \"password\": \"123456\"\n}" },
+                "url": { "raw": "{{baseUrl}}/auth/login" }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjbHgxMjNhYmMiLCJuYW1lIjoiQWx1aXNpbyIsImVtYWlsIjoiYWx1MTgwMEBnbWFpbC5jb20iLCJpYXQiOjE3MTY5MDAwMDAsImV4cCI6MTcxNzUwNDgwMH0.assinatura\",\n  \"user\": {\n    \"id\": \"clx123abc\",\n    \"name\": \"Aluisio\",\n    \"email\": \"alu1800@gmail.com\"\n  }\n}"
+            },
+            {
+              "name": "401 — Credenciais inválidas",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"email\": \"errado@gmail.com\",\n  \"password\": \"errado\"\n}" },
+                "url": { "raw": "{{baseUrl}}/auth/login" }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"E-mail ou senha incorretos\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "description": "CRUD de categorias. Todas as rotas requerem `Authorization: Bearer {{token}}`.",
+      "item": [
+        {
+          "name": "Listar categorias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            },
+            "description": "Retorna todas as categorias ordenadas por nome.\n\nInclui as 5 padrão (`isDefault: true`) e as customizadas.\n\n**Resposta 200:** array de categorias\n**Resposta 401:** token ausente ou inválido"
+          },
+          "response": [
+            {
+              "name": "200 — Lista de categorias",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{baseUrl}}/categories" }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"clx001\",\n    \"name\": \"income\",\n    \"displayName\": \"Renda\",\n    \"icon\": \"work\",\n    \"background\": \"#DE9AC3\",\n    \"isIncome\": true,\n    \"isDefault\": true,\n    \"createdAt\": \"2026-05-01T00:00:00.000Z\"\n  },\n  {\n    \"id\": \"clx002\",\n    \"name\": \"food\",\n    \"displayName\": \"Alimentação\",\n    \"icon\": \"fastfood\",\n    \"background\": \"#DEA17B\",\n    \"isIncome\": false,\n    \"isDefault\": true,\n    \"createdAt\": \"2026-05-01T00:00:00.000Z\"\n  }\n]"
+            },
+            {
+              "name": "401 — Sem token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{baseUrl}}/categories" }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"Token não fornecido\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Criar categoria",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"health\",\n  \"displayName\": \"Saúde\",\n  \"icon\": \"favorite\",\n  \"background\": \"#FFB6B6\",\n  \"isIncome\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            },
+            "description": "Cria uma nova categoria customizada.\n\n**Body:**\n- `name` (string, mín. 2 chars) — identificador único sem espaços (ex: `health`)\n- `displayName` (string, mín. 2 chars) — nome exibido no app\n- `icon` (string) — nome do ícone Material Icons\n- `background` (string) — cor hex `#RRGGBB`\n- `isIncome` (boolean, opcional, default `false`)\n\n**Resposta 201:** categoria criada\n**Resposta 409:** identificador já existe"
+          },
+          "response": [
+            {
+              "name": "201 — Categoria criada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"health\",\n  \"displayName\": \"Saúde\",\n  \"icon\": \"favorite\",\n  \"background\": \"#FFB6B6\"\n}" },
+                "url": { "raw": "{{baseUrl}}/categories" }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"clx999\",\n  \"name\": \"health\",\n  \"displayName\": \"Saúde\",\n  \"icon\": \"favorite\",\n  \"background\": \"#FFB6B6\",\n  \"isIncome\": false,\n  \"isDefault\": false,\n  \"createdAt\": \"2026-05-28T12:00:00.000Z\"\n}"
+            },
+            {
+              "name": "400 — Dados inválidos",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"x\"\n}" },
+                "url": { "raw": "{{baseUrl}}/categories" }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"Dados inválidos\",\n  \"details\": [\n    { \"path\": [\"name\"], \"message\": \"String must contain at least 2 character(s)\" }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar categoria",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Saúde e Bem-estar\",\n  \"background\": \"#FF9999\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", ":id"],
+              "variable": [{ "key": "id", "value": "COLE_O_ID_AQUI", "description": "id (cuid) da categoria" }]
+            },
+            "description": "Atualiza parcialmente uma categoria (todos os campos são opcionais).\n\n**Resposta 200:** categoria atualizada\n**Resposta 404:** categoria não encontrada"
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir categoria",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/categories/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", ":id"],
+              "variable": [{ "key": "id", "value": "COLE_O_ID_AQUI", "description": "id (cuid) da categoria" }]
+            },
+            "description": "Remove uma categoria customizada.\n\nCategorias com `isDefault: true` **não podem** ser excluídas.\n\n**Resposta 204:** excluído (sem corpo)\n**Resposta 400:** categoria padrão\n**Resposta 404:** não encontrada"
+          },
+          "response": [
+            {
+              "name": "400 — Categoria padrão",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{baseUrl}}/categories/clx001" }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"Categorias padrão não podem ser excluídas\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "description": "CRUD de transações. Todas as rotas requerem token JWT. Cada usuário acessa apenas suas próprias transações.",
+      "item": [
+        {
+          "name": "Listar transações",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions"]
+            },
+            "description": "Retorna todas as transações do usuário autenticado, ordenadas por data decrescente. Cada item inclui o objeto `category` expandido.\n\n**Resposta 200:** array de transações\n**Resposta 401:** token ausente ou inválido"
+          },
+          "response": [
+            {
+              "name": "200 — Lista de transações",
+              "originalRequest": {
+                "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "url": { "raw": "{{baseUrl}}/transactions" }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": \"clxtx001\",\n    \"description\": \"Almoço\",\n    \"value\": \"32.50\",\n    \"date\": \"2026-05-28T12:00:00.000Z\",\n    \"categoryId\": \"clx002\",\n    \"userId\": \"clx123abc\",\n    \"createdAt\": \"2026-05-28T12:00:00.000Z\",\n    \"updatedAt\": \"2026-05-28T12:00:00.000Z\",\n    \"category\": {\n      \"id\": \"clx002\",\n      \"name\": \"food\",\n      \"displayName\": \"Alimentação\",\n      \"icon\": \"fastfood\",\n      \"background\": \"#DEA17B\",\n      \"isIncome\": false,\n      \"isDefault\": true\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Criar transação",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Almoço\",\n  \"value\": 32.50,\n  \"date\": \"2026-05-28T12:00:00.000Z\",\n  \"categoryId\": \"COLE_O_ID_DA_CATEGORIA\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions"]
+            },
+            "description": "Cria uma nova transação vinculada ao usuário autenticado.\n\n**Body:**\n- `description` (string, mín. 1 char)\n- `value` (number, positivo) — valor em reais\n- `date` (string ISO 8601)\n- `categoryId` (string) — id de uma categoria existente\n\n**Resposta 201:** transação criada com `category` expandida"
+          },
+          "response": [
+            {
+              "name": "201 — Transação criada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+                "body": { "mode": "raw", "raw": "{\n  \"description\": \"Almoço\",\n  \"value\": 32.50,\n  \"date\": \"2026-05-28T12:00:00.000Z\",\n  \"categoryId\": \"clx002\"\n}" },
+                "url": { "raw": "{{baseUrl}}/transactions" }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": \"clxtx002\",\n  \"description\": \"Almoço\",\n  \"value\": \"32.50\",\n  \"date\": \"2026-05-28T12:00:00.000Z\",\n  \"categoryId\": \"clx002\",\n  \"userId\": \"clx123abc\",\n  \"createdAt\": \"2026-05-28T12:05:00.000Z\",\n  \"updatedAt\": \"2026-05-28T12:05:00.000Z\",\n  \"category\": {\n    \"id\": \"clx002\",\n    \"displayName\": \"Alimentação\",\n    \"icon\": \"fastfood\",\n    \"background\": \"#DEA17B\",\n    \"isIncome\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar transação",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Almoço executivo\",\n  \"value\": 45.00\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions", ":id"],
+              "variable": [{ "key": "id", "value": "COLE_O_ID_AQUI", "description": "id (cuid) da transação" }]
+            },
+            "description": "Atualiza parcialmente uma transação. Todos os campos são opcionais.\n\nSomente o dono da transação pode editá-la (validado pelo token JWT).\n\n**Resposta 200:** transação atualizada\n**Resposta 403:** transação pertence a outro usuário\n**Resposta 404:** não encontrada"
+          },
+          "response": [
+            {
+              "name": "403 — Sem permissão",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+                "body": { "mode": "raw", "raw": "{}" },
+                "url": { "raw": "{{baseUrl}}/transactions/clxtx_outro_usuario" }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"Sem permissão para editar esta transação\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Excluir transação",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/transactions/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["transactions", ":id"],
+              "variable": [{ "key": "id", "value": "COLE_O_ID_AQUI", "description": "id (cuid) da transação" }]
+            },
+            "description": "Remove uma transação.\n\nSomente o dono pode excluir.\n\n**Resposta 204:** excluído (sem corpo)\n**Resposta 403:** transação pertence a outro usuário\n**Resposta 404:** não encontrada"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
